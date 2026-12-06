@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Stan'd Expo</title>
+<style>
+  :root {
+    --fondo: #1E1D1D; --tarjeta: #2A2929; --borde: #454343; --crema: #F4F3E9; --suave: #CFCBBF;
+    --naranja: #ff5500; --rosa: #ff50ee; --morado: #694aff; --verde: #08df72; --rojo: #ff6b5e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--crema); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--naranja); }
+  button, input, select { font: inherit; }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--crema); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .contenedor { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .barra-sup { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 16px; }
+  .barra-sup h1 { margin: 0; font-size: 22px; }
+  .pestanas { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pestanas button { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--crema); cursor: pointer; }
+  .pestanas button[aria-selected="true"] { background: var(--crema); color: var(--fondo); border-color: var(--crema); font-weight: 700; }
+  .btn { padding: 9px 16px; border-radius: 10px; border: 0; background: var(--naranja); color: var(--crema); font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn.sec { background: transparent; border: 1px solid var(--borde); color: var(--crema); font-weight: 400; }
+  .btn.peligro { background: transparent; border: 1px solid var(--rojo); color: var(--rojo); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  .login { max-width: 360px; margin: 14vh auto; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .login h1 { margin: 0 0 4px; font-size: 22px; }
+  input[type=text], input[type=password], input[type=search], select { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--borde); background: #1a1919; color: var(--crema); }
+  .error { color: var(--rojo); font-size: 14px; }
+
+  .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; }
+  .stat span { color: var(--suave); font-size: 13px; }
+  .stat.verde b { color: var(--verde); } .stat.naranja b { color: var(--naranja); }
+  .panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; }
+  .dos { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .dos { grid-template-columns: 1fr 1fr; } }
+  .bar { display: grid; grid-template-columns: 110px 1fr 40px; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+  .bar .rot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); }
+  .bar .pista { height: 12px; background: #3A3838; border-radius: 6px; overflow: hidden; }
+  .bar .pista div { height: 100%; background: var(--morado); border-radius: 6px; }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .vacio { color: var(--suave); }
+
+  .filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+  .filtros input { flex: 1 1 220px; } .filtros select { flex: 0 0 190px; width: auto; }
+  .tabla-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: 14px; }
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borde); }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--suave); background: var(--tarjeta); }
+  tbody tr { cursor: pointer; } tbody tr:hover { background: #2f2e2e; }
+  tr:last-child td { border-bottom: 0; }
+  .mini { display: inline-block; width: 70px; height: 8px; background: #3A3838; border-radius: 4px; vertical-align: middle; margin-right: 8px; overflow: hidden; }
+  .mini div { height: 100%; background: var(--rosa); }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #3A3838; }
+  .chip.disponible { background: var(--verde); color: var(--fondo); }
+  .chip.canjeada { background: var(--crema); color: var(--fondo); }
+
+  dialog { border: 1px solid var(--borde); border-radius: 18px; background: var(--tarjeta); color: var(--crema); padding: 20px; width: min(520px, 94vw); }
+  dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  dialog h2 { margin: 0 0 4px; } dialog .sub { color: var(--suave); margin: 0 0 12px; }
+  dialog ul { list-style: none; margin: 0 0 14px; padding: 0; max-height: 36vh; overflow: auto; }
+  dialog li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--borde); }
+  .acciones { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  .rejilla-qr { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .qr-card { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .qr-card .cab { display: flex; justify-content: space-between; align-items: baseline; }
+  .qr-card .num { font-size: 22px; font-weight: 800; }
+  .qr-card img { width: 100%; background: #fff; border-radius: 10px; display: block; }
+  .qr-card .imp { display: none; }
+  .qr-card .url { font-size: 11px; color: var(--suave); word-break: break-all; }
+  .qr-card .fila { display: flex; gap: 6px; } .qr-card .fila input { min-width: 0; }
+  .qr-card .fila button { white-space: nowrap; }
+  .aviso { background: #3a331a; border: 1px solid #8a7a2a; color: #ffe9a0; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .barra-sup, .filtros, .aviso, .no-imprimir, .qr-card .fila, .qr-card .url, .qr-card .stats-linea { display: none !important; }
+    .contenedor { max-width: none; padding: 0; }
+    .rejilla-qr { grid-template-columns: 1fr 1fr; gap: 10mm; }
+    .qr-card { border: 2px solid #000; background: #fff; color: #000; break-inside: avoid; padding: 8mm; text-align: center; border-radius: 6mm; }
+    .qr-card .cab { justify-content: center; } .qr-card .num { font-size: 30pt; }
+    .qr-card .imp { display: block; font-size: 14pt; font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Acceso -->
+<form class="login" id="form-login" hidden>
+  <h1>Panel de Stan'd Expo</h1>
+  <label for="clave">Contraseña de administración</label>
+  <input id="clave" type="password" autocomplete="current-password" required>
+  <p class="error" id="err-login" role="alert" hidden></p>
+  <button class="btn" type="submit">Entrar</button>
+</form>
+
+<!-- Panel -->
+<div class="contenedor" id="panel" hidden>
+  <div class="barra-sup">
+    <h1>Stan'd Expo · Panel</h1>
+    <div class="pestanas" role="tablist">
+      <button role="tab" id="t-resumen" aria-selected="true" data-vista="resumen">Resumen</button>
+      <button role="tab" id="t-participantes" aria-selected="false" data-vista="participantes">Participantes</button>
+      <button role="tab" id="t-puestos" aria-selected="false" data-vista="puestos">Puestos y QR</button>
+    </div>
+    <button class="btn sec" id="btn-salir" type="button">Salir</button>
+  </div>
+
+  <!-- Resumen -->
+  <section id="v-resumen">
+    <div class="tarjetas" id="tarjetas"></div>
+    <div class="dos">
+      <div class="panel"><h2>Visitas por puesto</h2><div id="g-puestos"></div></div>
+      <div>
+        <div class="panel"><h2>Escaneos por hora</h2><div id="g-horas"></div></div>
+        <div class="panel"><h2>Participantes por número de sellos</h2><div id="g-dist"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Participantes -->
+  <section id="v-participantes" hidden>
+    <div class="filtros">
+      <input type="search" id="q" placeholder="Buscar por nombre o teléfono" aria-label="Buscar participante">
+      <select id="f-estado" aria-label="Filtrar por premio">
+        <option value="">Todos</option>
+        <option value="disponible">Premio disponible</option>
+        <option value="canjeada">Premio canjeado</option>
+        <option value="pendiente">Sin completar</option>
+      </select>
+      <a class="btn sec" href="/api/admin/exportar.csv">Descargar CSV</a>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Nombre</th><th>Teléfono</th><th>Sellos</th><th>Premio</th><th>Último sello</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="vacio" id="vacio-part" hidden>No hay participantes con ese filtro.</p>
+  </section>
+
+  <!-- Puestos y QR -->
+  <section id="v-puestos" hidden>
+    <div class="aviso no-imprimir">
+      Los códigos QR llevan la dirección <b id="base-url"></b>. Si publicas el sitio en otro dominio, define <code>PUBLIC_URL</code> y vuelve a imprimirlos.
+      Si regeneras un QR, el anterior deja de funcionar.
+    </div>
+    <div class="filtros no-imprimir"><button class="btn" id="btn-imprimir" type="button">Imprimir los 25 QR</button></div>
+    <div class="rejilla-qr" id="rejilla"></div>
+  </section>
+</div>
+
+<dialog id="dlg"><div id="dlg-cont"></div></dialog>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  function el(tag, props, ...hijos) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const h of hijos.flat()) if (h != null) e.append(h.nodeType ? h : document.createTextNode(String(h)));
+    return e;
+  }
+  const fmt = (iso) => iso ? new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }) : '—';
+  const fmtHora = (iso) => new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+
+  async function api(ruta, opciones = {}) {
+    const r = await fetch('/api/admin' + ruta, {
+      credentials: 'same-origin',
+      headers: opciones.body ? { 'Content-Type': 'application/json' } : undefined,
+      ...opciones,
+    });
+    if (r.status === 401) { mostrarLogin(); throw new Error('Sesión expirada'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+    return d;
+  }
+  const post = (ruta, cuerpo) => api(ruta, { method: 'POST', body: JSON.stringify(cuerpo || {}) });
+
+  // ---------- acceso ----------
+  function mostrarLogin() { $('panel').hidden = true; $('form-login').hidden = false; $('clave').focus(); detenerRefresco(); }
+  function mostrarPanel() { $('form-login').hidden = true; $('panel').hidden = false; ir('resumen'); }
+  $('form-login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('err-login').hidden = true;
+    const r = await fetch('/api/admin/entrar', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: $('clave').value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { $('err-login').textContent = d.error || 'No se pudo entrar.'; $('err-login').hidden = false; return; }
+    $('clave').value = '';
+    mostrarPanel();
+  });
+  $('btn-salir').addEventListener('click', async () => { await post('/salir').catch(() => {}); mostrarLogin(); });
+
+  // ---------- pestañas ----------
+  let vista = 'resumen', temporizador = null;
+  function detenerRefresco() { clearInterval(temporizador); temporizador = null; }
+  function ir(v) {
+    vista = v;
+    for (const b of document.querySelectorAll('.pestanas button')) b.setAttribute('aria-selected', b.dataset.vista === v ? 'true' : 'false');
+    for (const s of ['resumen', 'participantes', 'puestos']) $('v-' + s).hidden = s !== v;
+    cargarVista();
+    detenerRefresco();
+    if (v !== 'puestos') temporizador = setInterval(() => { if (!document.hidden && !$('dlg').open) cargarVista(); }, 15000);
+  }
+  for (const b of document.querySelectorAll('.pestanas button')) b.addEventListener('click', () => ir(b.dataset.vista));
+  function cargarVista() {
+    const f = vista === 'resumen' ? cargarResumen : vista === 'participantes' ? cargarParticipantes : cargarPuestos;
+    return f().catch((e) => console.error(e));
+  }
+
+  // ---------- resumen ----------
+  function barras(cont, filas, max) {
+    cont.replaceChildren();
+    if (!filas.length) { cont.append(el('p', { class: 'vacio' }, 'Aún no hay datos.')); return; }
+    for (const f of filas) {
+      cont.append(el('div', { class: 'bar' },
+        el('span', { class: 'rot', title: f.rot }, f.rot),
+        el('div', { class: 'pista' }, el('div', { style: 'width:' + (max ? Math.round((f.val / max) * 100) : 0) + '%' + (f.color ? ';background:' + f.color : '') })),
+        el('span', { class: 'val' }, f.val)));
+    }
+  }
+  async function cargarResumen() {
+    const d = await api('/resumen');
+    const t = (valor, texto, clase) => el('div', { class: 'stat ' + (clase || '') }, el('b', {}, valor), el('span', {}, texto));
+    $('tarjetas').replaceChildren(
+      t(d.registrados, 'Registrados'), t(d.con_algun_sello, 'Con al menos 1 sello'),
+      t(d.completaron, 'Completaron el pasaporte', 'verde'), t(d.disponibles, 'Premios por entregar', 'naranja'),
+      t(d.canjeadas, 'Premios canjeados'), t(d.total_escaneos, 'Escaneos totales'), t(d.promedio_sellos, 'Sellos por persona (prom.)'));
+    const maxP = Math.max(1, ...d.por_puesto.map((p) => p.visitas));
+    barras($('g-puestos'), d.por_puesto.map((p) => ({ rot: p.numero + ' · ' + p.nombre, val: p.visitas })), maxP);
+    const horas = d.por_hora.slice(-24);
+    barras($('g-horas'), horas.map((h) => ({ rot: fmtHora(h.hora), val: h.escaneos, color: 'var(--naranja)' })), Math.max(1, ...horas.map((h) => h.escaneos)));
+    const maxD = Math.max(1, ...d.distribucion.map((x) => x.personas));
+    barras($('g-dist'), d.distribucion.map((x) => ({ rot: x.sellos + (x.sellos === 1 ? ' sello' : ' sellos'), val: x.personas, color: 'var(--rosa)' })), maxD);
+  }
+
+  // ---------- participantes ----------
+  let esperaBusqueda = null;
+  $('q').addEventListener('input', () => { clearTimeout(esperaBusqueda); esperaBusqueda = setTimeout(cargarParticipantes, 250); });
+  $('f-estado').addEventListener('change', cargarParticipantes);
+
+  async function cargarParticipantes() {
+    const p = new URLSearchParams({ q: $('q').value, estado: $('f-estado').value });
+    const d = await api('/participantes?' + p);
+    const filas = d.participantes.map((x) => el('tr', { tabindex: '0', onclick: () => abrirDetalle(x.id), onkeydown: (e) => { if (e.key === 'Enter') abrirDetalle(x.id); } },
+      el('td', {}, x.nombre), el('td', {}, x.telefono),
+      el('td', {}, el('span', { class: 'mini' }, el('div', { style: 'width:' + Math.round((x.sellos / 25) * 100) + '%' })), x.sellos + '/25'),
+      el('td', {}, el('span', { class: 'chip ' + x.premio }, { pendiente: 'En curso', disponible: 'Disponible', canjeada: 'Canjeado' }[x.premio])),
+      el('td', {}, fmt(x.ultimo_sello)),
+      el('td', {}, x.premio === 'disponible'
+        ? el('button', { class: 'btn', type: 'button', onclick: (e) => { e.stopPropagation(); canjear(x); } }, 'Canjear') : '')));
+    $('tbody').replaceChildren(...filas);
+    $('vacio-part').hidden = filas.length > 0;
+  }
+
+  async function canjear(x, tras) {
+    if (!confirm('¿Marcar como CANJEADO el premio de ' + x.nombre + '?\nEsta acción queda registrada.')) return;
+    try { await post('/participantes/' + x.id + '/canjear'); }
+    catch (e) { alert(e.message); }
+    if (tras) tras();
+    cargarParticipantes();
+  }
+
+  async function abrirDetalle(id) {
+    const x = await api('/participantes/' + id);
+    const cont = $('dlg-cont');
+    const cerrar = () => $('dlg').close();
+    const acciones = el('div', { class: 'acciones' });
+    if (x.premio === 'disponible') acciones.append(el('button', { class: 'btn', type: 'button', onclick: async () => { await canjear(x, cerrar); } }, 'Marcar premio como canjeado'));
+    if (x.premio === 'canjeada') acciones.append(el('button', { class: 'btn peligro', type: 'button', onclick: async () => {
+      if (!confirm('¿Deshacer el canje de ' + x.nombre + '? Solo hazlo si fue un error.')) return;
+      try { await post('/participantes/' + x.id + '/revertir'); } catch (e) { alert(e.message); }
+      cerrar(); cargarParticipantes();
+    } }, 'Deshacer canje'));
+    acciones.append(el('button', { class: 'btn sec', type: 'button', onclick: async () => {
+      const nueva = prompt('Nueva contraseña para ' + x.nombre + ' (mínimo 6 caracteres).\nSe cerrarán sus sesiones abiertas; díctasela o entrégasela en persona.');
+      if (!nueva) return;
+      try { await post('/participantes/' + x.id + '/clave', { clave: nueva }); alert('Contraseña restablecida.'); } catch (e) { alert(e.message); }
+    } }, 'Restablecer contraseña'));
+    acciones.append(el('button', { class: 'btn sec', type: 'button', onclick: cerrar }, 'Cerrar'));
+    cont.replaceChildren(
+      el('h2', {}, x.nombre),
+      el('p', { class: 'sub' }, x.telefono + ' · registrado ' + fmt(x.creado) + ' · ',
+        el('span', { class: 'chip ' + x.premio }, { pendiente: 'En curso', disponible: 'Premio disponible', canjeada: 'Canjeado ' + fmt(x.canjeado_en) }[x.premio])),
+      el('p', {}, x.sellos + ' de 25 sellos' + (x.completado_en ? ' · completó ' + fmt(x.completado_en) : '')),
+      el('ul', {}, x.detalle.length ? x.detalle.map((s) => el('li', {}, el('span', {}, s.numero + ' · ' + s.nombre), el('span', { class: 'vacio' }, fmt(s.fecha)))) : el('li', {}, 'Aún sin sellos')),
+      acciones);
+    $('dlg').showModal();
+  }
+
+  // ---------- puestos y QR ----------
+  async function cargarPuestos() {
+    const d = await api('/puestos');
+    $('base-url').textContent = d.base;
+    $('rejilla').replaceChildren(...d.puestos.map((p) => {
+      const nombre = el('input', { type: 'text', value: p.nombre, maxlength: '80', 'aria-label': 'Nombre del puesto ' + p.numero });
+      const guardar = el('button', { class: 'btn sec', type: 'button', onclick: async () => {
+        try { await post('/puestos/' + p.numero, { nombre: nombre.value }); guardar.textContent = '✓'; setTimeout(() => (guardar.textContent = 'Guardar'), 1200); }
+        catch (e) { alert(e.message); }
+      } }, 'Guardar');
+      return el('article', { class: 'qr-card' },
+        el('div', { class: 'cab' }, el('span', { class: 'num' }, String(p.numero).padStart(2, '0')), el('span', { class: 'vacio stats-linea' }, p.visitas + (p.visitas === 1 ? ' visita' : ' visitas'))),
+        el('img', { src: '/api/admin/qr/' + p.numero + '.svg?v=' + Date.now(), alt: 'Código QR del puesto ' + p.numero }),
+        el('div', { class: 'imp' }, p.nombre),
+        el('div', { class: 'fila' }, nombre, guardar),
+        el('div', { class: 'url' }, p.url),
+        el('div', { class: 'fila' },
+          el('a', { class: 'btn sec', href: '/api/admin/qr/' + p.numero + '.svg', download: 'qr-puesto-' + String(p.numero).padStart(2, '0') + '.svg' }, 'Descargar SVG'),
+          el('button', { class: 'btn peligro', type: 'button', onclick: async () => {
+            if (!confirm('¿Regenerar el QR del puesto ' + p.numero + '?\nEl código impreso actual dejará de funcionar.')) return;
+            try { await post('/puestos/' + p.numero + '/regenerar'); cargarPuestos(); } catch (e) { alert(e.message); }
+          } }, 'Regenerar')));
+    }));
+  }
+  $('btn-imprimir').addEventListener('click', () => window.print());
+
+  // ---------- inicio ----------
+  fetch('/api/admin/sesion', { credentials: 'same-origin' }).then((r) => (r.ok ? mostrarPanel() : mostrarLogin())).catch(mostrarLogin);
+</script>
+</body>
+</html>

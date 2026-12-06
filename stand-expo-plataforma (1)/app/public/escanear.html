@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Esta página se sirve en /s/<código>: todas las rutas relativas parten de la raíz del sitio -->
+<base href="/">
+<title>Sellar pasaporte · Stan'd Expo</title>
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://p.typekit.net" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/okg5afo.css">
+<style>
+  :root {
+    --fondo: #1E1D1D; --tarjeta: #2A2929; --borde: #454343; --crema: #F4F3E9; --texto-suave: #CFCBBF;
+    --naranja: #ff5500; --rosa: #ff50ee; --morado: #694aff; --verde: #08df72;
+    --f-titulo: 'snaga-unicase-display', system-ui, sans-serif;
+    --f-sub: 'futura-100', 'Futura', system-ui, sans-serif;
+    --f-texto: 'neulis-neue', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--crema); font-family: var(--f-texto); display: grid; place-items: center; padding: 24px 20px; }
+  main { width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
+  .etiqueta { margin: 0; font-family: var(--f-sub); font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--naranja); }
+  h1 { margin: 0; font-family: var(--f-titulo); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.5px; }
+  p { margin: 0; }
+  .detalle { font-family: var(--f-sub); font-size: 18px; color: var(--texto-suave); line-height: 1.35; }
+
+  .sello { position: relative; width: 168px; height: 168px; border-radius: 36px; display: grid; place-items: center; }
+  .sello .icono { width: 64%; height: 64%; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .sello.c0 { background: var(--morado); color: var(--crema); }
+  .sello.c1 { background: var(--rosa); color: var(--crema); }
+  .sello.c2 { background: var(--naranja); color: var(--crema); }
+  .sello.c3 { background: var(--verde); color: var(--fondo); }
+  .sello.tile { background: transparent; border-radius: 0; }
+  .sello.tile img { width: 100%; height: 100%; object-fit: contain; }
+  .sello .n { position: absolute; right: -6px; bottom: -6px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 22px; background: var(--crema); color: var(--fondo);
+    font-family: var(--f-titulo); font-weight: 700; font-size: 22px; line-height: 44px; }
+  .sello.nuevo { animation: sellar .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes sellar { from { transform: scale(.3) rotate(-18deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sello.repetido { opacity: .55; }
+
+  .barra { width: 100%; height: 10px; border-radius: 5px; background: #3A3838; overflow: hidden; }
+  .barra > div { height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--naranja), var(--rosa), var(--morado)); transition: width .8s ease; }
+  .boton { display: block; width: 100%; padding: 16px 20px; border-radius: 14px; background: var(--naranja); color: var(--crema); font-family: var(--f-sub); font-weight: 700; font-size: 18px; text-decoration: none; }
+  .boton.sec { background: transparent; border: 2px solid var(--borde); }
+  .aviso-error { padding: 14px 16px; border-radius: 14px; background: #3a1f1f; border: 1px solid #7a3a3a; color: #ffd9d4; font-size: 15px; }
+  .cargando { width: 40px; height: 40px; border-radius: 50%; border: 4px solid #3A3838; border-top-color: var(--naranja); animation: gira 1s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .sello.nuevo, .cargando { animation: none; } .barra > div { transition: none; } }
+  @media (min-width: 640px) { h1 { font-size: 54px; } .sello { width: 200px; height: 200px; } }
+</style>
+</head>
+<body>
+<main id="raiz" aria-live="polite">
+  <div class="cargando" role="status" aria-label="Sellando tu pasaporte"></div>
+  <p class="detalle">Sellando tu pasaporte…</p>
+</main>
+
+<script>
+  const ICONOS = ["estrella-4", "sol", "flor", "ondas", "circulo", "pildoras", "cuadricula-1", "estrella-8", "burbujas", "zigzag", "anillo", "rayos-densos", "flor-ondulada", "triangulos", "remolino", "pino", "mordida", "escalera", "rayos-finos", "cuadricula-2"];
+  const TILES = ['tile-a', 'tile-b', 'tile-c', 'tile-d', 'tile-e'];
+  const raiz = document.getElementById('raiz');
+  const token = location.pathname.split('/').filter(Boolean).pop() || '';
+
+  function el(tag, clase, texto) {
+    const e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function enlace(texto, href, clase) {
+    const a = el('a', 'boton' + (clase ? ' ' + clase : ''), texto);
+    a.href = href;
+    return a;
+  }
+  function selloVisual(n, extra) {
+    const s = el('div', 'sello ' + extra);
+    s.setAttribute('role', 'img');
+    s.setAttribute('aria-label', 'Sello del puesto ' + n);
+    if (n <= ICONOS.length) {
+      s.classList.add('c' + ((n - 1) % 4));
+      const i = el('div', 'icono');
+      i.style.setProperty('--m', 'url(iconos/relleno/' + ICONOS[n - 1] + '.svg)');
+      s.appendChild(i);
+    } else {
+      s.classList.add('tile');
+      const img = el('img');
+      img.src = 'img/' + TILES[n - ICONOS.length - 1] + '.png';
+      img.alt = '';
+      s.appendChild(img);
+    }
+    s.appendChild(el('span', 'n', String(n)));
+    return s;
+  }
+  function mostrar(...nodos) { raiz.replaceChildren(...nodos); }
+
+  function error(titulo, mensaje) {
+    mostrar(el('p', 'etiqueta', 'Stan\'d Expo'), el('h1', '', titulo), el('p', 'aviso-error', mensaje), enlace('Ir a mi pasaporte', 'pasaporte.html', 'sec'));
+  }
+
+  async function sellar() {
+    let r;
+    try {
+      r = await fetch('/api/escanear', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }),
+      });
+    } catch (e) {
+      return error('Sin conexión', 'No pudimos conectar. Revisa tu internet y vuelve a escanear el código.');
+    }
+    if (r.status === 401) { location.replace('login.html?next=' + encodeURIComponent(location.pathname)); return; }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 404) return error('Código no válido', 'Este QR no corresponde a ningún puesto. Busca el código oficial en el stand.');
+    if (!r.ok) return error('Algo salió mal', d.error || 'Intenta escanear de nuevo en un momento.');
+
+    const n = d.puesto.numero;
+    const nodos = [];
+    nodos.push(el('p', 'etiqueta', d.nuevo ? 'Sello conseguido' : 'Ya lo tenías'));
+    nodos.push(selloVisual(n, d.nuevo ? 'nuevo' : 'repetido'));
+    nodos.push(el('h1', '', d.nuevo ? '¡Puesto ' + n + ' sellado!' : 'Este puesto ya está en tu pasaporte'));
+    nodos.push(el('p', 'detalle', d.puesto.nombre));
+
+    const barra = el('div', 'barra'); const relleno = el('div'); relleno.style.width = '0%'; barra.appendChild(relleno);
+    barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', d.cuenta + ' de ' + d.total + ' sellos');
+    nodos.push(barra);
+    nodos.push(el('p', 'detalle', d.completo ? '¡25 de 25 sellos!' : d.cuenta + ' de ' + d.total + ' sellos · te faltan ' + (d.total - d.cuenta)));
+
+    if (d.completo) nodos.push(enlace('¡Reclamar mi premio!', 'premio.html'));
+    nodos.push(enlace('Ver mi pasaporte', 'pasaporte.html', d.completo ? 'sec' : ''));
+    mostrar(...nodos);
+    requestAnimationFrame(() => requestAnimationFrame(() => { relleno.style.width = Math.round((d.cuenta / d.total) * 100) + '%'; }));
+    if (d.nuevo && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(60);
+  }
+  sellar();
+</script>
+</body>
+</html>

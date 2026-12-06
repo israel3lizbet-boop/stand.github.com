@@ -1,0 +1,10 @@
+{
+  "name": "stand-expo-pasaporte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pasaporte virtual de Stan'd Expo: registro, sellos por QR, recompensa y panel administrativo",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {}
+}

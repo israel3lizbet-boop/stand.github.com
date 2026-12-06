@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stan'd Expo</title>
+<meta name="description" content="Somos un evento dedicado a la exposición de proyectos de identidad gráfica y branding.">
+<!-- Tipografías de la línea gráfica (kit de Adobe Fonts) -->
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://p.typekit.net" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/okg5afo.css">
+<style>
+  :root {
+    /* Paleta oficial: violeta #694aff · rosa #ff50ee · naranja #ff5500 · verde #08df72 · negro y crema */
+    --fondo: #1E1D1D;
+    --tarjeta: #2A2929;
+    --borde: #454343;
+    --crema: #F4F3E9;
+    --texto-suave: #CFCBBF;
+    --naranja: #ff5500;
+    --rosa: #ff50ee;
+    --morado: #694aff;
+    --verde: #08df72;
+    --rosa-claro: #FAD3D6;
+
+    /* Títulos: Snaga Unicase Display · Subtítulos: Futura 100 · Textos: Neulis Neue */
+    --f-titulo: 'snaga-unicase-display', system-ui, sans-serif;
+    --f-sub: 'futura-100', 'Futura', system-ui, sans-serif;
+    --f-texto: 'neulis-neue', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--crema);
+    font-family: var(--f-texto);
+  }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--naranja); outline-offset: 2px; }
+
+  /* Motivos geométricos (se pintan con el color del texto de su contenedor) */
+  .motivo { display: block; width: 100%; height: 100%; }
+
+  /* ===== Base: teléfono ===== */
+  .pagina {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Encabezado y menú desplegable */
+  header { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .marca {
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--crema);
+    text-decoration: none;
+  }
+  .btn-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--crema);
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 22px;
+    cursor: pointer;
+  }
+  .btn-menu svg { transition: transform 0.2s ease; }
+  .btn-menu[aria-expanded="true"] svg { transform: rotate(180deg); }
+  #menu {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    z-index: 10;
+    width: min(100%, 320px);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  }
+  #menu[hidden] { display: none; }
+  #menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--crema);
+    text-decoration: none;
+  }
+  #menu a:hover { background: #3A3838; }
+  #menu a[aria-current="page"] { font-weight: 700; color: var(--naranja); }
+  #menu a[aria-current="page"]::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--naranja);
+  }
+
+  /* Portada: texto + carrusel */
+  .hero { display: flex; flex-direction: column; gap: 28px; }
+  .portada { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  .logo { margin: 0; }
+  .logo img { display: block; width: min(230px, 66%); height: auto; }
+  .subtitulo { margin: 0; max-width: 520px; font-family: var(--f-sub); font-weight: 400; font-size: 18px; line-height: 1.45; color: var(--texto-suave); }
+
+  /* EXPRESIÓN ✱ EXPERIENCIA ✱ EXHIBICIÓN */
+  .lema {
+    margin: 0;
+    font-family: var(--f-sub);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    line-height: 1.6;
+    color: var(--crema);
+  }
+  .lema .ex {
+    background: linear-gradient(90deg, #FFD83D, #ff5500 55%, #ff50ee);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lema .sep { color: var(--texto-suave); padding: 0 4px; }
+
+  /* Fecha y lugar (como en el cartel) */
+  .datos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--rosa-claro);
+    color: var(--fondo);
+    font-size: 15px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.2;
+  }
+  .chip.fecha { font-family: var(--f-sub); font-weight: 700; font-size: 20px; }
+  .quien { margin: 0; max-width: 460px; font-size: 14px; line-height: 1.45; color: var(--texto-suave); }
+
+  /* Carrusel compacto */
+  .carrusel-zona { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .ventana { height: 190px; border-radius: 22px; overflow: hidden; touch-action: pan-y; min-width: 0; }
+  .pista { display: flex; height: 100%; transition: transform 0.45s ease; }
+  .diapositiva {
+    flex: 0 0 100%;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  /* Fondos: los 3 degradados de la marca (img/). El color liso es el respaldo si la imagen no carga */
+  .diapositiva.g1 { background: var(--morado) url(img/degradado-1.jpg) center bottom / cover; color: var(--crema); }
+  .diapositiva.g2 { background: var(--naranja) url(img/degradado-2.jpg) center bottom / cover; color: var(--fondo); }
+  .diapositiva.g3 { background: var(--verde) url(img/degradado-3.jpg) center bottom / cover; color: var(--fondo); }
+  .diapositiva .deco { position: absolute; top: 10px; right: 10px; width: 84px; height: 84px; color: var(--crema); }
+  .diapositiva .num { font-family: var(--f-sub); font-weight: 700; font-size: 13px; letter-spacing: 2px; }
+  .diapositiva h2 {
+    margin: 0;
+    font-family: var(--f-titulo);
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+  }
+  .diapositiva p { margin: 0; max-width: 360px; font-family: var(--f-sub); font-size: 15px; font-weight: 400; line-height: 1.35; }
+
+  .controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .puntos { display: flex; align-items: center; }
+  .punto {
+    width: 36px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+  .punto span {
+    display: block;
+    height: 10px;
+    width: 10px;
+    border-radius: 5px;
+    background: #6F6C6C;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+  .punto[aria-current="true"] span { width: 28px; background: var(--naranja); }
+  .botones { display: flex; align-items: center; gap: 8px; }
+  .contador { display: none; margin-right: 4px; font-family: var(--f-sub); font-weight: 700; font-size: 13px; letter-spacing: 1px; color: var(--texto-suave); }
+  .boton-redondo {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .boton-redondo.principal { background: var(--naranja); border: 0; }
+  .icono-play { display: none; }
+  .en-pausa .icono-pausa { display: none; }
+  .en-pausa .icono-play { display: block; }
+
+  /* ===== Tablet: desde 640px ===== */
+  @media (min-width: 640px) {
+    .pagina { padding: 24px 32px 56px; gap: 40px; }
+    .hero { gap: 36px; }
+    .logo img { width: 300px; }
+    .subtitulo { font-size: 20px; }
+    .lema { font-size: 15px; }
+    .ventana { height: 260px; border-radius: 26px; }
+    .diapositiva { padding: 28px; }
+    .diapositiva .deco { width: 120px; height: 120px; top: 16px; right: 16px; }
+    .diapositiva h2 { font-size: 38px; }
+    .diapositiva p { font-size: 16px; }
+    .contador { display: block; }
+  }
+
+  /* ===== Computadora: desde 1024px ===== */
+  @media (min-width: 1024px) {
+    .pagina { padding: 32px 48px 72px; gap: 56px; }
+    .hero { flex-direction: row; align-items: center; gap: 64px; min-height: 520px; }
+    .portada { flex: 1 1 0; gap: 22px; }
+    .carrusel-zona { flex: 0 0 440px; }
+    .logo img { width: 440px; }
+    .subtitulo { font-size: 22px; max-width: 560px; }
+    .lema { font-size: 17px; }
+    .ventana { height: 300px; }
+    .diapositiva h2 { font-size: 42px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pista, .punto span, .btn-menu svg { transition: none; }
+  }
+
+  /* ===== Cómo funciona ===== */
+  .bienvenida { display: none; padding: 16px 18px; border-radius: 16px; background: var(--verde); color: var(--fondo); font-family: var(--f-sub); font-weight: 700; font-size: 17px; }
+  .bienvenida.visible { display: block; }
+  .como { display: flex; flex-direction: column; gap: 18px; scroll-margin-top: 16px; }
+  .como h2 { margin: 0; font-family: var(--f-titulo); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -0.5px; }
+  .como .sub { margin: 0; font-family: var(--f-sub); color: var(--texto-suave); font-size: 17px; line-height: 1.4; }
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .paso { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 18px; background: var(--tarjeta); border: 1px solid var(--borde); }
+  .paso .ficha { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; padding: 12px; }
+  .paso .ficha.c-morado { background: var(--morado); color: var(--crema); }
+  .paso .ficha.c-rosa { background: var(--rosa); color: var(--crema); }
+  .paso .ficha.c-naranja { background: var(--naranja); color: var(--crema); }
+  .paso .ficha.c-verde { background: var(--verde); color: var(--fondo); }
+  .paso h3 { margin: 0 0 4px; font-family: var(--f-sub); font-weight: 700; font-size: 18px; }
+  .paso h3 .num { color: var(--texto-suave); font-weight: 400; margin-right: 6px; }
+  .paso p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--texto-suave); }
+  .cta { display: inline-block; align-self: flex-start; padding: 16px 26px; border-radius: 14px; background: var(--naranja); color: var(--crema);
+    font-family: var(--f-sub); font-weight: 700; font-size: 18px; text-decoration: none; }
+  .cta:focus-visible { outline: 3px solid var(--crema); outline-offset: 3px; }
+  @media (min-width: 640px) { .pasos { grid-template-columns: 1fr 1fr; } .como h2 { font-size: 40px; } }
+  @media (min-width: 1024px) { .pasos { grid-template-columns: repeat(4, 1fr); } .paso { flex-direction: column; } .como h2 { font-size: 48px; } }
+</style>
+</head>
+<body>
+
+<!-- Íconos de la marca (se pintan con el color del texto de su contenedor) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-estrella-4" viewBox="0 0 66.3 66.3" fill="currentColor"><path d="M35.6 2.3L38.2 9.4C41.4 18 48.2 24.8 56.9 28L64 30.6C66.3 31.5 66.3 34.8 64 35.6L56.9 38.2C48.2 41.4 41.4 48.2 38.2 56.9L35.6 64C34.8 66.3 31.5 66.3 30.6 64L28 56.9C24.8 48.2 18 41.4 9.4 38.2L2.3 35.6C0 34.8 0 31.5 2.3 30.6L9.4 28C18 24.8 24.8 18 28 9.4L30.6 2.3C31.5 0 34.8 0 35.6 2.3"/></symbol>
+    <symbol id="i-sol" viewBox="0 0 94.5 94.5" fill="currentColor"><path d="M47.2 0L50.1 32.6L65.3 3.6L55.5 34.8L80.6 13.8L59.7 38.9L90.9 29.2L61.9 44.3L94.5 47.2L61.9 50.1L90.9 65.3L59.7 55.5L80.6 80.6L55.5 59.7L65.3 90.9L50.1 61.9L47.2 94.5L44.3 61.9L29.2 90.9L38.9 59.7L13.8 80.6L34.8 55.5L3.6 65.3L32.6 50.1L0 47.2L32.6 44.3L3.6 29.2L34.8 38.9L13.8 13.8L38.9 34.8L29.2 3.6L44.3 32.6Z"/></symbol>
+    <symbol id="i-flor" viewBox="0 0 77 77.1" fill="currentColor"><path d="M38.6 55.7C28.7 55.7 20.8 47.8 20.8 37.9C20.8 28.1 28.7 20.1 38.6 20.1C48.4 20.1 56.4 28.1 56.4 37.9C56.4 47.8 48.4 55.7 38.6 55.7M63.1 25.2C57 25.2 52 20.2 52 14C52 10.3 50.5 6.9 48.1 4.3C45.8 1.8 42.5 0.2 38.8 0.1C31.3 0 25.2 6.1 25.2 13.5L25.2 14C25.2 20.2 20.2 25.2 14 25.2C10.3 25.2 6.9 26.6 4.3 29C1.8 31.4 0.2 34.7 0.1 38.4C0 45.9 6 52 13.5 52L14 52C20.2 52 25.2 57 25.2 63.1C25.2 66.8 26.6 70.3 29 72.8C31.4 75.3 34.6 77 38.3 77C45.9 77.1 52 71.1 52 63.6C52 60.4 53.3 57.5 55.4 55.4C57.5 53.3 60.4 52 63.6 52C71 52 77 46 77 38.6L77 38.4C76.9 31 70.5 25.2 63.1 25.2"/></symbol>
+  </defs>
+</svg>
+
+<div class="pagina">
+
+  <header>
+    <a class="marca" href="index.html">Stan'd Expo</a>
+    <button class="btn-menu" id="btn-menu" type="button" aria-expanded="false" aria-controls="menu">
+      <span>Menú</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="#F4F3E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav id="menu" aria-label="Principal" hidden>
+      <a href="index.html" aria-current="page">Inicio</a>
+      <!-- PENDIENTE: crear estas dos secciones o páginas y cambiar el enlace -->
+      <a href="#informacion">Información de Stan'd Expo</a>
+      <a href="#productos">Productos</a>
+      <!-- Si ya inició sesión va directo a su pasaporte; si no, al login -->
+      <a href="login.html" id="link-pasaporte">Pasaporte virtual</a>
+    </nav>
+  </header>
+
+  <p class="bienvenida" id="bienvenida" role="status"></p>
+
+  <div class="hero">
+
+    <section class="portada">
+      <h1 class="logo"><img src="logo-stand-expo.png" alt="Stan'd Expo" width="1080" height="616"></h1>
+      <p class="subtitulo">Somos un evento dedicado a la exposición de proyectos de identidad gráfica y branding.</p>
+      <p class="lema" aria-label="Expresión, experiencia, exhibición"><span class="ex">EX</span>PRESIÓN <span class="sep" aria-hidden="true">✱</span> <span class="ex">EX</span>PERIENCIA <span class="sep" aria-hidden="true">✱</span> <span class="ex">EX</span>HIBICIÓN</p>
+      <div class="datos">
+        <span class="chip fecha">08 DIC 26</span>
+        <span class="chip">Centro de Convenciones Torreón</span>
+      </div>
+      <p class="quien">Proyecto final de los alumnos de 9° semestre de Lic. Diseño Gráfico · UANE</p>
+    </section>
+
+    <section class="carrusel-zona" id="zona" role="region" aria-roledescription="carrusel" aria-label="Galería de Stan'd Expo">
+      <div class="ventana" id="ventana">
+        <div class="pista" id="pista">
+
+          <!-- Para usar fotos del evento: pon <img> dentro de cada diapositiva y quita .deco -->
+          <div class="diapositiva g2" role="group" aria-roledescription="diapositiva" aria-label="1 de 3">
+            <div class="deco" aria-hidden="true"><svg class="motivo"><use href="#i-estrella-4"/></svg></div>
+            <span class="num">01</span>
+            <h2>Expresión</h2>
+            <p>Proyectos de identidad gráfica y branding</p>
+          </div>
+
+          <div class="diapositiva g1" role="group" aria-roledescription="diapositiva" aria-label="2 de 3">
+            <div class="deco" aria-hidden="true"><svg class="motivo"><use href="#i-sol"/></svg></div>
+            <span class="num">02</span>
+            <h2>Experiencia</h2>
+            <p>25 puestos para recorrer con tu pasaporte</p>
+          </div>
+
+          <div class="diapositiva g3" role="group" aria-roledescription="diapositiva" aria-label="3 de 3">
+            <div class="deco" aria-hidden="true"><svg class="motivo"><use href="#i-flor"/></svg></div>
+            <span class="num">03</span>
+            <h2>Exhibición</h2>
+            <p>08 DIC 26 · Centro de Convenciones Torreón</p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="controles">
+        <div class="puntos" id="puntos"></div>
+        <div class="botones">
+          <span class="contador" id="contador">01 / 03</span>
+          <button class="boton-redondo" id="pausa" type="button" aria-label="Pausar carrusel">
+            <svg class="icono-pausa" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#F4F3E9"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#F4F3E9"/></svg>
+            <svg class="icono-play" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#F4F3E9"/></svg>
+          </button>
+          <button class="boton-redondo" id="anterior" type="button" aria-label="Anterior">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M11 3L5 9l6 6" fill="none" stroke="#F4F3E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="boton-redondo principal" id="siguiente" type="button" aria-label="Siguiente">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M7 3l6 6-6 6" fill="none" stroke="#1E1D1D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <section class="como" id="como" aria-labelledby="como-titulo">
+    <h2 id="como-titulo">Así funciona tu pasaporte</h2>
+    <p class="sub">Visita los 25 puestos, junta los 25 sellos y gana un producto de la tienda.</p>
+    <ol class="pasos">
+      <li class="paso">
+        <div class="ficha c-morado" aria-hidden="true"><svg class="motivo"><use href="#i-estrella-4"/></svg></div>
+        <div><h3><span class="num">01</span>Regístrate</h3><p>Con tu nombre completo y tu celular. Sin contraseña ni descargas.</p></div>
+      </li>
+      <li class="paso">
+        <div class="ficha c-rosa" aria-hidden="true"><svg class="motivo"><use href="#i-sol"/></svg></div>
+        <div><h3><span class="num">02</span>Recorre los puestos</h3><p>Son 25 proyectos de identidad gráfica y branding por descubrir.</p></div>
+      </li>
+      <li class="paso">
+        <div class="ficha c-naranja" aria-hidden="true"><svg class="motivo"><use href="#i-flor"/></svg></div>
+        <div><h3><span class="num">03</span>Escanea el QR</h3><p>Cada puesto tiene su código. Apunta la cámara de tu celular y se sella tu pasaporte.</p></div>
+      </li>
+      <li class="paso">
+        <div class="ficha c-verde" aria-hidden="true"><svg class="motivo"><use href="#i-estrella-4"/></svg></div>
+        <div><h3><span class="num">04</span>Completa y canjea</h3><p>Con los 25 sellos se desbloquea tu premio. Muéstralo en la tienda del evento.</p></div>
+      </li>
+    </ol>
+    <a class="cta" id="cta-pasaporte" href="login.html">Abrir mi pasaporte</a>
+  </section>
+</div>
+
+<script>
+  /* ---------- Menú desplegable ---------- */
+  const btnMenu = document.getElementById('btn-menu');
+  const menu = document.getElementById('menu');
+
+  function abrirMenu(abrir) {
+    menu.hidden = !abrir;
+    btnMenu.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  }
+  btnMenu.addEventListener('click', () => abrirMenu(menu.hidden));
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) abrirMenu(false); });
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !menu.contains(e.target) && !btnMenu.contains(e.target)) abrirMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) { abrirMenu(false); btnMenu.focus(); }
+  });
+
+  // Si ya tiene sesión: el menú y el botón van directo a su pasaporte y se muestra la bienvenida
+  fetch('/api/yo', { credentials: 'same-origin', cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d) return;
+    document.getElementById('link-pasaporte').setAttribute('href', 'pasaporte.html');
+    const cta = document.getElementById('cta-pasaporte');
+    cta.setAttribute('href', 'pasaporte.html');
+    cta.textContent = 'Ver mi pasaporte (' + d.cuenta + '/' + d.total + ')';
+    if (new URLSearchParams(location.search).has('bienvenida')) {
+      const b = document.getElementById('bienvenida');
+      b.textContent = '¡Listo, ' + d.nombre.split(/\s+/)[0] + '! Ya tienes tu pasaporte. Así funciona la dinámica 👇';
+      b.classList.add('visible');
+      document.getElementById('como').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }).catch(() => {});
+
+  /* ---------- Carrusel ---------- */
+  const INTERVALO = 4500; // milisegundos entre diapositivas
+  const zona = document.getElementById('zona');
+  const pista = document.getElementById('pista');
+  const ventana = document.getElementById('ventana');
+  const puntos = document.getElementById('puntos');
+  const contador = document.getElementById('contador');
+  const btnPausa = document.getElementById('pausa');
+  const total = pista.children.length;
+  let actual = 0;
+  let temporizador = null;
+
+  // Si la persona pidió menos animación en su sistema, no arranca solo
+  const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pausadoPorUsuario = reducirMovimiento;
+
+  for (let i = 0; i < total; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'punto';
+    b.setAttribute('aria-label', 'Ir a la diapositiva ' + (i + 1));
+    b.innerHTML = '<span></span>';
+    b.addEventListener('click', () => { ir(i); iniciar(); });
+    puntos.appendChild(b);
+  }
+
+  function ir(n) {
+    actual = (n + total) % total;
+    pista.style.transform = 'translateX(-' + (actual * 100) + '%)';
+    contador.textContent = '0' + (actual + 1) + ' / 0' + total;
+    [...puntos.children].forEach((p, i) => p.setAttribute('aria-current', i === actual ? 'true' : 'false'));
+  }
+
+  function detener() {
+    clearInterval(temporizador);
+    temporizador = null;
+  }
+  function iniciar() {
+    detener();
+    if (!pausadoPorUsuario && !document.hidden) {
+      temporizador = setInterval(() => ir(actual + 1), INTERVALO);
+    }
+  }
+  function pintarBotonPausa() {
+    btnPausa.classList.toggle('en-pausa', pausadoPorUsuario);
+    btnPausa.setAttribute('aria-label', pausadoPorUsuario ? 'Reanudar carrusel' : 'Pausar carrusel');
+  }
+
+  document.getElementById('anterior').addEventListener('click', () => { ir(actual - 1); iniciar(); });
+  document.getElementById('siguiente').addEventListener('click', () => { ir(actual + 1); iniciar(); });
+  btnPausa.addEventListener('click', () => {
+    pausadoPorUsuario = !pausadoPorUsuario;
+    pintarBotonPausa();
+    iniciar();
+  });
+
+  // Se detiene mientras el mouse está encima o se navega con teclado, y al cambiar de pestaña
+  zona.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') detener(); });
+  zona.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') iniciar(); });
+  zona.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) detener(); });
+  zona.addEventListener('focusout', iniciar);
+  document.addEventListener('visibilitychange', iniciar);
+
+  // Deslizar con el dedo en el celular
+  let inicioX = null;
+  ventana.addEventListener('touchstart', (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
+  ventana.addEventListener('touchend', (e) => {
+    if (inicioX === null) return;
+    const dx = e.changedTouches[0].clientX - inicioX;
+    if (Math.abs(dx) > 40) { ir(dx < 0 ? actual + 1 : actual - 1); iniciar(); }
+    inicioX = null;
+  });
+
+  ir(0);
+  pintarBotonPausa();
+  iniciar();
+</script>
+</body>
+</html>
